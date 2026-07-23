@@ -109,6 +109,33 @@ astro.config.mjs             site / base / build.assets config
    `metalness`, `roughness`, `material-color`) are looked up by
    `getElementById`. Keep the markup IDs and the script lookups in sync.
 
+## Dependency security notes
+
+GitHub Dependabot / `npm audit` reports a number of alerts for this repo.
+Before acting on them, understand the scope:
+
+- **All alerts are in Astro's build/dev-time toolchain** (`astro` itself plus
+  transitive deps like `esbuild`, `rollup`, `vite`, `postcss`, `sharp`,
+  `devalue`, `js-yaml`, `prismjs`, `picomatch`, `@babel/*`). The dependencies
+  that actually ship to the browser — **`three`, `gsap`, `lil-gui` — have no
+  alerts.**
+- **The deployed site is static.** `astro build` emits plain HTML/JS to `dist/`
+  and GitHub Pages serves those files; there is no Astro server, SSR,
+  middleware, or `_image` endpoint at runtime. The majority of the `astro`
+  advisories describe SSR/dev-server behavior that does not exist in this
+  deployment, and the build-time deps only process this repo's own trusted
+  source. Practical risk to the live site is therefore low.
+- **`npm audit fix` does not resolve them.** Even `--force` only moves
+  `astro` 4.16.13 → 4.16.19, still within the flagged range. The advisories
+  mark astro `<= 7.0.9` as affected, so the only clearing version is
+  **astro `7.1.x`** — a two-major upgrade from the current `4.x`. Astro 5 and 6
+  are still in the vulnerable range, so there is no safe single-step bump.
+
+If you choose to remediate, treat it as a deliberate **Astro 4 → 7 major
+upgrade** (config, content APIs, and integrations changed across v5/v6/v7):
+bump `astro` in `package.json`, run `npm run build`, and fix breakages — do not
+rely on `npm audit fix`.
+
 ## Deployment
 
 `.github/workflows/astro.yml` builds and deploys to **GitHub Pages on every
